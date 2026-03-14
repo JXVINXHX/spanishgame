@@ -1,251 +1,125 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="es">
 <head>
 <meta charset="UTF-8">
-<title>Learn Spanish Game</title>
+<title>Feliz Cumpleaños</title>
 
 <style>
-
 body{
-font-family:Arial;
-background:linear-gradient(135deg,#1e2a44,#243b55);
-color:white;
-text-align:center;
-padding:40px;
+    margin:0;
+    height:100vh;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    background:linear-gradient(135deg,#ff9a9e,#fad0c4);
+    font-family:Arial, Helvetica, sans-serif;
+    overflow:hidden;
 }
 
-h1{font-size:40px;}
-
-#level{font-size:22px;margin:10px;}
-
-#stats{font-size:20px;margin:10px;}
-
-#question{font-size:30px;margin:30px;}
-
-.grid{
-display:grid;
-grid-template-columns:1fr 1fr;
-gap:15px;
-max-width:520px;
-margin:auto;
+.container{
+    text-align:center;
+    color:white;
 }
 
-button{
-padding:15px;
-font-size:18px;
-border:none;
-border-radius:10px;
-background:#4e73df;
-color:white;
-cursor:pointer;
+h1{
+    font-size:70px;
+    animation:brillo 2s infinite alternate;
 }
 
-#next{
-margin-top:25px;
-background:#1cc88a;
-font-size:20px;
+p{
+    font-size:25px;
 }
 
-.correct{background:#1cc88a !important;}
-.wrong{background:#e74a3b !important;}
+@keyframes brillo{
+    from{ text-shadow:0 0 10px white;}
+    to{ text-shadow:0 0 30px yellow;}
+}
 
+/* Globos */
+
+.balloon{
+    position:absolute;
+    bottom:-150px;
+    width:80px;
+    height:100px;
+    border-radius:50%;
+    animation:subir 10s infinite;
+}
+
+.balloon:after{
+    content:"";
+    position:absolute;
+    width:2px;
+    height:60px;
+    background:white;
+    left:50%;
+    top:100%;
+}
+
+@keyframes subir{
+    0%{ transform:translateY(0);}
+    100%{ transform:translateY(-120vh);}
+}
+
+/* colores globos */
+
+.b1{background:red; left:10%; animation-duration:9s;}
+.b2{background:blue; left:25%; animation-duration:11s;}
+.b3{background:yellow; left:40%; animation-duration:10s;}
+.b4{background:purple; left:60%; animation-duration:12s;}
+.b5{background:orange; left:75%; animation-duration:8s;}
+.b6{background:lime; left:90%; animation-duration:13s;}
+
+/* pastel */
+
+.cake{
+    font-size:80px;
+    margin-top:20px;
+}
+
+/* confeti */
+
+.confetti{
+    position:absolute;
+    width:10px;
+    height:10px;
+    background:white;
+    animation:confeti 5s linear infinite;
+}
+
+@keyframes confeti{
+    0%{ transform:translateY(-10vh) rotate(0deg);}
+    100%{ transform:translateY(110vh) rotate(360deg);}
+}
 </style>
 </head>
 
 <body>
 
-<h1>Learn Spanish</h1>
-
-<div id="level">Level 1</div>
-
-<div id="stats">
-Lives: ❤️❤️❤️❤️❤️ | Score: <span id="score">0</span>
+<div class="container">
+    <h1>🎉 Feliz Cumpleaños 🎉</h1>
+    <p>Que este día esté lleno de alegría, amor y muchos sueños cumplidos.</p>
+    <div class="cake">🎂</div>
 </div>
 
-<div id="question"></div>
+<!-- Globos -->
+<div class="balloon b1"></div>
+<div class="balloon b2"></div>
+<div class="balloon b3"></div>
+<div class="balloon b4"></div>
+<div class="balloon b5"></div>
+<div class="balloon b6"></div>
 
-<div class="grid">
-<button class="option"></button>
-<button class="option"></button>
-<button class="option"></button>
-<button class="option"></button>
-</div>
-
-<br>
-<button id="next">Continue</button>
-
+<!-- Confeti -->
 <script>
-
-let lives=5
-let score=0
-let level=0
-let questionIndex=0
-let correctAnswer
-let waiting=false
-
-const question=document.getElementById("question")
-const scoreText=document.getElementById("score")
-const levelText=document.getElementById("level")
-const buttons=document.querySelectorAll(".option")
-const nextBtn=document.getElementById("next")
-
-const levels=[
-
-[
-["Hola","Hello"],["Adiós","Goodbye"],["Gracias","Thank you"],["Agua","Water"],
-["Comida","Food"],["Casa","House"],["Perro","Dog"],["Gato","Cat"],
-["Libro","Book"],["Amigo","Friend"],["Escuela","School"],["Ciudad","City"],
-["Familia","Family"],["Trabajo","Work"],["Calle","Street"],["Puerta","Door"],
-["Ventana","Window"],["Mesa","Table"],["Silla","Chair"],["Tiempo","Time"]
-],
-
-[
-["Buenos días","Good morning"],["Buenas noches","Good night"],
-["¿Cómo estás?","How are you"],["Tengo hambre","I'm hungry"],
-["Tengo sueño","I'm sleepy"],["Tengo frío","I'm cold"],
-["Tengo calor","I'm hot"],["Hasta luego","See you later"],
-["¿Cuánto cuesta?","How much is it"],["¿Dónde está el baño?","Where is the bathroom"],
-["Estoy cansado","I'm tired"],["Estoy feliz","I'm happy"],
-["Estoy triste","I'm sad"],["Estoy perdido","I'm lost"],
-["Necesito ayuda","I need help"],["Vamos","Let's go"],
-["Es fácil","It's easy"],["Es difícil","It's difficult"],
-["Muy bien","Very good"],["Claro","Of course"]
-],
-
-[
-["Aprender","To learn"],["Enseñar","To teach"],["Comprender","To understand"],
-["Recordar","To remember"],["Olvidar","To forget"],["Intentar","To try"],
-["Lograr","To achieve"],["Mejorar","To improve"],["Aumentar","To increase"],
-["Reducir","To reduce"],["Explicar","To explain"],["Descubrir","To discover"],
-["Construir","To build"],["Desarrollar","To develop"],["Elegir","To choose"],
-["Crear","To create"],["Cambiar","To change"],["Resolver","To solve"],
-["Avanzar","To advance"],["Proteger","To protect"]
-],
-
-[
-["Conocimiento","Knowledge"],["Desafío","Challenge"],["Experiencia","Experience"],
-["Responsabilidad","Responsibility"],["Compromiso","Commitment"],
-["Capacidad","Ability"],["Oportunidad","Opportunity"],
-["Importancia","Importance"],["Dificultad","Difficulty"],
-["Libertad","Freedom"],["Confianza","Trust"],["Sabiduría","Wisdom"],
-["Paciencia","Patience"],["Esfuerzo","Effort"],["Éxito","Success"],
-["Fracaso","Failure"],["Realidad","Reality"],["Verdad","Truth"],
-["Mentira","Lie"],["Justicia","Justice"]
-],
-
-[
-["Extraordinario","Extraordinary"],["Impresionante","Impressive"],
-["Increíble","Incredible"],["Sobresaliente","Outstanding"],
-["Magnífico","Magnificent"],["Espectacular","Spectacular"],
-["Fundamental","Fundamental"],["Esencial","Essential"],
-["Complejidad","Complexity"],["Independencia","Independence"],
-["Creatividad","Creativity"],["Determinación","Determination"],
-["Perseverancia","Perseverance"],["Disciplina","Discipline"],
-["Innovación","Innovation"],["Transformación","Transformation"],
-["Productividad","Productivity"],["Eficiencia","Efficiency"],
-["Competencia","Competition"],["Contribución","Contribution"]
-]
-
-]
-
-function shuffle(array){
-for(let i=array.length-1;i>0;i--){
-let j=Math.floor(Math.random()*(i+1))
-[array[i],array[j]]=[array[j],array[i]]
+for(let i=0;i<80;i++){
+    let confeti=document.createElement("div");
+    confeti.className="confetti";
+    confeti.style.left=Math.random()*100+"%";
+    confeti.style.animationDuration=(Math.random()*3+3)+"s";
+    confeti.style.backgroundColor="hsl("+Math.random()*360+",100%,50%)";
+    document.body.appendChild(confeti);
 }
-}
-
-levels.forEach(shuffle)
-
-function getOptions(correct){
-
-let options=[correct]
-
-while(options.length<4){
-
-let randomLevel=levels[Math.floor(Math.random()*levels.length)]
-let random=randomLevel[Math.floor(Math.random()*randomLevel.length)][1]
-
-if(!options.includes(random)) options.push(random)
-
-}
-
-return options.sort(()=>Math.random()-0.5)
-
-}
-
-function newQuestion(){
-
-if(lives<=0){
-question.innerHTML="Game Over<br>Score: "+score
-return
-}
-
-if(questionIndex>=levels[level].length){
-
-level++
-questionIndex=0
-
-if(level>=levels.length){
-question.innerHTML="You finished the game!<br>Score: "+score
-return
-}
-
-levelText.innerText="Level "+(level+1)
-}
-
-waiting=false
-
-let q=levels[level][questionIndex]
-
-correctAnswer=q[1]
-
-question.innerHTML="What does this mean?<br><b>"+q[0]+"</b>"
-
-let options=getOptions(correctAnswer)
-
-buttons.forEach((b,i)=>{
-b.innerText=options[i]
-b.disabled=false
-b.classList.remove("correct","wrong")
-})
-
-}
-
-buttons.forEach(b=>{
-
-b.onclick=()=>{
-
-if(waiting) return
-waiting=true
-
-if(b.innerText===correctAnswer){
-
-score+=10
-scoreText.innerText=score
-b.classList.add("correct")
-
-}else{
-
-lives--
-b.classList.add("wrong")
-
-document.getElementById("stats").innerHTML=
-"Lives: "+"❤️".repeat(lives)+" | Score: "+score
-}
-
-buttons.forEach(x=>x.disabled=true)
-
-questionIndex++
-
-}
-
-})
-
-nextBtn.onclick=newQuestion
-
-newQuestion()
-
 </script>
 
 </body>
